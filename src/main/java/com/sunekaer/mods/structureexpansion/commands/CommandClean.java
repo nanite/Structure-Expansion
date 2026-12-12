@@ -2,19 +2,19 @@ package com.sunekaer.mods.structureexpansion.commands;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.ArgumentBuilder;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class CommandClean {
 	public static ArgumentBuilder<CommandSourceStack, ?> register() {
 		return Commands.literal("clean")
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS) )
+				.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 				.then(Commands.argument("structure_file", StringArgumentType.string())
 						.executes(ctx -> cleanStruc(ctx.getSource(), StringArgumentType.getString(ctx, "structure_file")))
 				);
@@ -24,9 +24,13 @@ public class CommandClean {
 		ServerLevel worldServer = source.getLevel();
 		StructureTemplateManager templateManager = worldServer.getStructureTemplateManager();
 		Identifier name = Identifier.withDefaultNamespace(file);
-		StructureTemplate template = templateManager.getOrCreate(name);
+		var template = templateManager.get(name);
+		if (template.isEmpty()) {
+			source.sendFailure(Component.literal("Structure not found: " + name));
+			return 0;
+		}
 
-		template.palettes.forEach(e ->{
+		template.get().palettes.forEach(e -> {
 			int preSize = e.blocks().size();
 			e.blocks().removeIf(a -> a.state().getBlock() == Blocks.AIR);
 			int removed = preSize - e.blocks().size();

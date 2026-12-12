@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ServerboundSetStructureBlockPacket;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -33,15 +32,15 @@ public abstract class ServerboundSetStructureBlockPacketMixin {
 	@Inject(method = "<init>(Lnet/minecraft/network/FriendlyByteBuf;)V", at = @At("RETURN"))
 	public void readSE(FriendlyByteBuf buf, CallbackInfo ci) {
 		offset = new BlockPos(
-				Mth.clamp(buf.readVarInt(), StructureExpansion.NEW_LIMIT_NEG, StructureExpansion.NEW_LIMIT_POS),
-				Mth.clamp(buf.readVarInt(), StructureExpansion.NEW_LIMIT_NEG, StructureExpansion.NEW_LIMIT_POS),
-				Mth.clamp(buf.readVarInt(), StructureExpansion.NEW_LIMIT_NEG, StructureExpansion.NEW_LIMIT_POS)
+				Math.clamp(buf.readVarInt(), StructureExpansion.NEW_LIMIT_NEG, StructureExpansion.NEW_LIMIT_POS),
+				Math.clamp(buf.readVarInt(), StructureExpansion.NEW_LIMIT_NEG, StructureExpansion.NEW_LIMIT_POS),
+				Math.clamp(buf.readVarInt(), StructureExpansion.NEW_LIMIT_NEG, StructureExpansion.NEW_LIMIT_POS)
 		);
 
 		size = new BlockPos(
-				Mth.clamp(buf.readVarInt(), 0, StructureExpansion.NEW_LIMIT_POS),
-				Mth.clamp(buf.readVarInt(), 0, StructureExpansion.NEW_LIMIT_POS),
-				Mth.clamp(buf.readVarInt(), 0, StructureExpansion.NEW_LIMIT_POS)
+				Math.clamp(buf.readVarInt(), 0, StructureExpansion.NEW_LIMIT_POS),
+				Math.clamp(buf.readVarInt(), 0, StructureExpansion.NEW_LIMIT_POS),
+				Math.clamp(buf.readVarInt(), 0, StructureExpansion.NEW_LIMIT_POS)
 		);
 	}
 
